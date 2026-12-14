@@ -1,0 +1,621 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Public portal profile and selected academic portal role without PII.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "portalRole": {
+          "type": "string",
+          "enum": ["student", "professor", "supervisor", "coordinator", "department", "school", "registrar", "study_exams", "finance", "faculty_affairs", "leadership", "admin"]
+        },
+        "universityCode": { "type": "string", "maxLength": 40 },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "displayName", "portalRole", "universityCode", "createdAt", "updatedAt"]
+    },
+    "UserPrivateInfo": {
+      "title": "UserPrivateInfo",
+      "description": "Isolated PII record for authenticated portal user.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "format": "email", "maxLength": 160 },
+        "nationalId": { "type": "string", "maxLength": 32 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "email", "createdAt", "updatedAt"]
+    },
+    "ElectronicRequest": {
+      "title": "ElectronicRequest",
+      "description": "Electronic self-service transaction submitted by student or staff.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "requestCode": { "type": "string", "maxLength": 32 },
+        "title": { "type": "string", "minLength": 2, "maxLength": 200 },
+        "department": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "status": { "type": "string", "enum": ["pending", "ready", "approved"] },
+        "statusLabel": { "type": "string", "maxLength": 80 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "requestCode", "title", "department", "status", "statusLabel", "createdAt", "updatedAt"]
+    },
+    "EnrollmentRecord": {
+      "title": "EnrollmentRecord",
+      "description": "Semester course registration and Article 18 enrollment renewal state.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "termCode": { "type": "string", "maxLength": 32 },
+        "selectedCourseCodes": { "type": "array" },
+        "registrationConfirmed": { "type": "boolean" },
+        "renewalStatus": { "type": "string", "enum": ["pending", "renewed", "frozen"] },
+        "tuitionPaid": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "termCode", "selectedCourseCodes", "registrationConfirmed", "renewalStatus", "tuitionPaid", "createdAt", "updatedAt"]
+    },
+    "InvoiceRecord": {
+      "title": "InvoiceRecord",
+      "description": "Tuition or renewal fee invoice with transfer verification and electronic receipt state.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "invoiceCode": { "type": "string", "maxLength": 40 },
+        "description": { "type": "string", "minLength": 2, "maxLength": 200 },
+        "amount": { "type": "number" },
+        "status": { "type": "string", "enum": ["unpaid", "pending_transfer", "paid"] },
+        "receiptId": { "type": "string", "maxLength": 40 },
+        "method": { "type": "string", "maxLength": 80 },
+        "referenceNumber": { "type": "string", "maxLength": 80 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "invoiceCode", "description", "amount", "status", "createdAt", "updatedAt"]
+    },
+    "ThesisRecord": {
+      "title": "ThesisRecord",
+      "description": "Student thesis title, progress percentage, plagiarism ratio, and library deposit.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 4, "maxLength": 300 },
+        "progress": { "type": "number" },
+        "libraryDeposited": { "type": "boolean" },
+        "lastDraftName": { "type": "string", "maxLength": 160 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "title", "progress", "libraryDeposited", "createdAt", "updatedAt"]
+    },
+    "FacultyRecord": {
+      "title": "FacultyRecord",
+      "description": "Permanent and collaborating faculty member record and workload status.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "facultyCode": { "type": "string", "maxLength": 32 },
+        "academicId": { "type": "string", "maxLength": 40 },
+        "name": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "facultyType": { "type": "string", "enum": ["permanent", "collaborator"] },
+        "rank": { "type": "string", "maxLength": 60 },
+        "school": { "type": "string", "maxLength": 120 },
+        "department": { "type": "string", "maxLength": 120 },
+        "specialization": { "type": "string", "maxLength": 140 },
+        "qualification": { "type": "string", "maxLength": 120 },
+        "graduatedFrom": { "type": "string", "maxLength": 160 },
+        "graduationYear": { "type": "string", "maxLength": 16 },
+        "researchInterests": { "type": "string", "maxLength": 240 },
+        "appointmentDate": { "type": "string", "maxLength": 32 },
+        "decreeNumber": { "type": "string", "maxLength": 80 },
+        "email": { "type": "string", "maxLength": 160 },
+        "phone": { "type": "string", "maxLength": 40 },
+        "teachingLoad": { "type": "string", "maxLength": 40 },
+        "supervisionLoad": { "type": "string", "maxLength": 40 },
+        "status": { "type": "string", "maxLength": 80 },
+        "adminRoleCategory": { "type": "string", "enum": ["none", "admin_director", "office_director", "dept_head", "center_director", "vice_dean_academic"] },
+        "adminPositionTitle": { "type": "string", "maxLength": 160 },
+        "adminAssignmentDecree": { "type": "string", "maxLength": 100 },
+        "adminAssignmentStartDate": { "type": "string", "maxLength": 32 },
+        "adminAssignments": { "type": "string", "maxLength": 240 },
+        "adminNotes": { "type": "string", "maxLength": 500 },
+        "lastUpdatedAt": { "type": "string", "maxLength": 32 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "facultyCode", "name", "facultyType", "rank", "school", "status", "createdAt", "updatedAt"]
+    },
+    "AlumniCertificate": {
+      "title": "AlumniCertificate",
+      "description": "Verified graduation certificate record for public QR code lookup.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "studentId": { "type": "string", "maxLength": 32 },
+        "studentName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "program": { "type": "string", "maxLength": 180 },
+        "gpa": { "type": "string", "maxLength": 16 },
+        "verifyCode": { "type": "string", "maxLength": 48 },
+        "issued": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "studentId", "studentName", "program", "gpa", "verifyCode", "issued", "createdAt", "updatedAt"]
+    },
+    "SupportTicket": {
+      "title": "SupportTicket",
+      "description": "Technical support ticket submitted in the admin/support portal.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ticketCode": { "type": "string", "maxLength": 32 },
+        "subject": { "type": "string", "minLength": 2, "maxLength": 200 },
+        "requester": { "type": "string", "maxLength": 120 },
+        "priority": { "type": "string", "enum": ["عالية", "متوسطة"] },
+        "status": { "type": "string", "enum": ["open", "closed"] },
+        "statusLabel": { "type": "string", "maxLength": 60 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "ticketCode", "subject", "requester", "priority", "status", "statusLabel", "createdAt", "updatedAt"]
+    },
+    "AcademicAction": {
+      "title": "AcademicAction",
+      "description": "Regulation 501 withdrawal, freeze, IC exam, or assignment submission action.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "category": { "type": "string", "enum": ["withdrawal", "freeze", "ic_exam", "assignment"] },
+        "subType": { "type": "string", "enum": ["partial_withdrawal", "total_withdrawal", "file_withdrawal", "incomplete_ic", "freeze", "assignment"] },
+        "referenceCode": { "type": "string", "maxLength": 40 },
+        "studentId": { "type": "string", "maxLength": 32 },
+        "studentName": { "type": "string", "maxLength": 120 },
+        "programName": { "type": "string", "maxLength": 160 },
+        "courseCode": { "type": "string", "maxLength": 24 },
+        "title": { "type": "string", "minLength": 2, "maxLength": 200 },
+        "notes": { "type": "string", "maxLength": 500 },
+        "attachmentName": { "type": "string", "maxLength": 160 },
+        "status": { "type": "string", "enum": ["pending", "under_review", "approved", "rejected", "submitted"] },
+        "statusLabel": { "type": "string", "maxLength": 80 },
+        "decisionNote": { "type": "string", "maxLength": 500 },
+        "reviewedBy": { "type": "string", "maxLength": 120 },
+        "lastNotificationMessage": { "type": "string", "maxLength": 500 },
+        "lastNotifiedAt": { "type": "string", "maxLength": 48 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "category", "referenceCode", "title", "status", "statusLabel", "createdAt", "updatedAt"]
+    },
+    "AuditLog": {
+      "title": "AuditLog",
+      "description": "Immutable chronological audit trail entry for portal operations.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "actor": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "actorUid": { "type": "string", "maxLength": 128 },
+        "actorRole": { "type": "string", "maxLength": 40 },
+        "actionType": { "type": "string", "enum": ["اعتماد", "تعديل", "صلاحية"] },
+        "detail": { "type": "string", "minLength": 2, "maxLength": 300 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "actor", "actionType", "detail", "createdAt"]
+    },
+    "StudentGrade": {
+      "title": "StudentGrade",
+      "description": "Persisted coursework, final exam, and co-taught evaluation grades per course section and student.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "sectionId": { "type": "string", "minLength": 2, "maxLength": 48 },
+        "groupCode": { "type": "string", "maxLength": 16 },
+        "courseCode": { "type": "string", "minLength": 2, "maxLength": 24 },
+        "studentId": { "type": "string", "minLength": 2, "maxLength": 32 },
+        "studentName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "coursework": { "type": "number" },
+        "finalExam": { "type": "number" },
+        "coTaughtJson": { "type": "string", "maxLength": 4000 },
+        "submittedToDept": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "courseCode", "studentId", "studentName", "coursework", "finalExam", "submittedToDept", "createdAt", "updatedAt"]
+    },
+    "AcademicDecision": {
+      "title": "AcademicDecision",
+      "description": "Persisted approval, defense recommendation, committee decision, grade sheet endorsement, admission ID, or calendar phase state.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "decisionType": { "type": "string", "enum": ["approval", "defense", "committee", "prof_sheet", "dept_sheet", "exams_sheet", "syllabus", "equivalency", "dept_enrollment", "coord_alert", "coordinator_assign", "admission", "phase", "vp_decision", "finance_verify", "finance_hold", "finance_invoice", "lifecycle_stage", "trigger_rule"] },
+        "targetId": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "statusValue": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "note": { "type": "string", "maxLength": 240 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "decisionType", "targetId", "statusValue", "createdAt", "updatedAt"]
+    },
+    "CurriculumCourse": {
+      "title": "CurriculumCourse",
+      "description": "Added program curriculum course record for MSc, PhD, or Diploma.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "program": { "type": "string", "enum": ["msc", "phd", "diploma"] },
+        "code": { "type": "string", "minLength": 2, "maxLength": 24 },
+        "name": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "credits": { "type": "number" },
+        "courseType": { "type": "string", "enum": ["إجباري", "اختياري", "استدراكي"] },
+        "prereq": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "instructor": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "status": { "type": "string", "enum": ["مطروح", "مؤجل للربيع"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "program", "code", "name", "credits", "courseType", "prereq", "instructor", "status", "createdAt", "updatedAt"]
+    },
+    "SupervisionReportRecord": {
+      "title": "SupervisionReportRecord",
+      "description": "Periodic thesis supervision progress report approved by supervisor.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "reportCode": { "type": "string", "minLength": 2, "maxLength": 32 },
+        "title": { "type": "string", "minLength": 2, "maxLength": 200 },
+        "reportDate": { "type": "string", "minLength": 4, "maxLength": 32 },
+        "progress": { "type": "number" },
+        "status": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "notes": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "reportCode", "title", "reportDate", "progress", "status", "createdAt", "updatedAt"]
+    },
+    "AcademicTermRecord": {
+      "title": "AcademicTermRecord",
+      "description": "Academic calendar term created by the registrar office.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "termId": { "type": "string", "minLength": 2, "maxLength": 48 },
+        "year": { "type": "string", "minLength": 4, "maxLength": 24 },
+        "label": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "statusLabel": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "termId", "year", "label", "statusLabel", "createdAt", "updatedAt"]
+    },
+    "RbacConfig": {
+      "title": "RbacConfig",
+      "description": "Persisted RBAC role-permission matrix managed exclusively by verified administrators.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "matrixJson": { "type": "string", "minLength": 2, "maxLength": 16000 },
+        "updatedBy": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "matrixJson", "updatedBy", "createdAt", "updatedAt"]
+    },
+    "SystemUserRecord": {
+      "title": "SystemUserRecord",
+      "description": "Managed portal user directory record controlled by verified administrators.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "sysUserCode": { "type": "string", "minLength": 2, "maxLength": 40 },
+        "name": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "portalRole": {
+          "type": "string",
+          "enum": ["student", "professor", "supervisor", "coordinator", "department", "school", "registrar", "study_exams", "finance", "faculty_affairs", "leadership", "admin"]
+        },
+        "departmentLabel": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "email": { "type": "string", "maxLength": 160 },
+        "active": { "type": "boolean" },
+        "lastLoginLabel": { "type": "string", "maxLength": 64 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "sysUserCode", "name", "portalRole", "departmentLabel", "email", "active", "createdAt", "updatedAt"]
+    },
+    "SmartCardRecord": {
+      "title": "SmartCardRecord",
+      "description": "Digital Smart ID Card bound to student or faculty academic records and QR verification token.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "cardType": { "type": "string", "enum": ["student", "faculty"] },
+        "holderId": { "type": "string", "minLength": 2, "maxLength": 40 },
+        "holderName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "department": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "programOrRank": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "status": { "type": "string", "enum": ["active", "suspended", "expired"] },
+        "qrVersion": { "type": "number" },
+        "qrToken": { "type": "string", "minLength": 6, "maxLength": 80 },
+        "validUntil": { "type": "string", "minLength": 4, "maxLength": 32 },
+        "statusReason": { "type": "string", "maxLength": 240 },
+        "linkedRecordRef": { "type": "string", "maxLength": 80 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "cardType", "holderId", "holderName", "department", "programOrRank", "status", "qrVersion", "qrToken", "validUntil", "createdAt", "updatedAt"]
+    },
+    "AcademicEnginePolicy": {
+      "title": "AcademicEnginePolicy",
+      "description": "Global academic lifecycle engine thresholds and Regulation 501 warnings policy managed by System Admin or Executive Leadership.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "autoTriggersEnabled": { "type": "boolean" },
+        "maxAllowedWarnings": { "type": "number" },
+        "warningGpaThreshold": { "type": "number" },
+        "minPassScore": { "type": "number" },
+        "minGpa": { "type": "number" },
+        "minCreditsForResearch": { "type": "number" },
+        "minResearchProgressForResearch": { "type": "number" },
+        "minPhdResearchProgress": { "type": "number" },
+        "minThesisProgressForDefense": { "type": "number" },
+        "updatedBy": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerId",
+        "autoTriggersEnabled",
+        "maxAllowedWarnings",
+        "warningGpaThreshold",
+        "minPassScore",
+        "minGpa",
+        "minCreditsForResearch",
+        "minResearchProgressForResearch",
+        "minPhdResearchProgress",
+        "minThesisProgressForDefense",
+        "updatedBy",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AcademicCustomRuleRecord": {
+      "title": "AcademicCustomRuleRecord",
+      "description": "Custom academic lifecycle trigger condition added by System Admin or Executive Leadership.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ruleCode": { "type": "string", "minLength": 2, "maxLength": 48 },
+        "name": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "enabled": { "type": "boolean" },
+        "priority": { "type": "number" },
+        "metric": {
+          "type": "string",
+          "enum": ["gpa", "min_exam_score", "completed_credits", "research_progress", "warnings_count", "sealed_passed_count"]
+        },
+        "operator": {
+          "type": "string",
+          "enum": [">=", ">", "<=", "<", "=="]
+        },
+        "threshold": { "type": "number" },
+        "programScope": {
+          "type": "string",
+          "enum": ["all", "msc", "phd", "diploma"]
+        },
+        "targetStage": {
+          "type": "string",
+          "enum": [
+            "coursework_in_progress",
+            "exams_passed_promoted",
+            "research_thesis_stage",
+            "defense_committee_ready",
+            "graduation_cleared",
+            "academic_review_hold"
+          ]
+        },
+        "regulationRef": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "description": { "type": "string", "maxLength": 240 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerId",
+        "ruleCode",
+        "name",
+        "enabled",
+        "priority",
+        "metric",
+        "operator",
+        "threshold",
+        "programScope",
+        "targetStage",
+        "regulationRef",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AcademicActivityLog": {
+      "title": "AcademicActivityLog",
+      "description": "Immutable detailed activity log tracking modifications to warning thresholds, academic engine parameters, custom rules, grades, and RBAC governance settings.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "logCode": { "type": "string", "minLength": 2, "maxLength": 48 },
+        "category": {
+          "type": "string",
+          "enum": ["warnings_thresholds", "engine_parameters", "custom_rules", "grades_exams", "lifecycle_scan", "rbac_policy"]
+        },
+        "settingKey": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "settingLabel": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "targetLabel": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "previousValue": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "newValue": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "summary": { "type": "string", "minLength": 2, "maxLength": 320 },
+        "actorName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "actorRole": {
+          "type": "string",
+          "enum": ["student", "professor", "supervisor", "coordinator", "department", "school", "registrar", "study_exams", "finance", "faculty_affairs", "leadership", "admin"]
+        },
+        "sourceScreen": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerId",
+        "logCode",
+        "category",
+        "settingKey",
+        "settingLabel",
+        "targetLabel",
+        "previousValue",
+        "newValue",
+        "summary",
+        "actorName",
+        "actorRole",
+        "sourceScreen",
+        "createdAt"
+      ]
+    },
+    "AttendanceSession": {
+      "title": "AttendanceSession",
+      "description": "Recorded lecture/training attendance checklist per course group integrated with registration groups.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "sessionCode": { "type": "string", "minLength": 2, "maxLength": 64 },
+        "sectionId": { "type": "string", "minLength": 2, "maxLength": 48 },
+        "courseCode": { "type": "string", "minLength": 2, "maxLength": 24 },
+        "courseName": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "groupCode": { "type": "string", "maxLength": 16 },
+        "sessionDate": { "type": "string", "minLength": 4, "maxLength": 32 },
+        "topic": { "type": "string", "minLength": 2, "maxLength": 200 },
+        "instructorName": { "type": "string", "maxLength": 120 },
+        "recordedBy": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "totalStudents": { "type": "number" },
+        "presentCount": { "type": "number" },
+        "absentCount": { "type": "number" },
+        "excusedCount": { "type": "number" },
+        "entriesJson": { "type": "string", "minLength": 2, "maxLength": 16000 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerId",
+        "sessionCode",
+        "sectionId",
+        "courseCode",
+        "courseName",
+        "sessionDate",
+        "topic",
+        "recordedBy",
+        "totalStudents",
+        "presentCount",
+        "absentCount",
+        "excusedCount",
+        "entriesJson",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Public portal profile and active portal role for authenticated user."
+    },
+    "/users/{userId}/private/{docId}": {
+      "schema": { "$ref": "#/entities/UserPrivateInfo" },
+      "description": "Isolated PII subcollection restricted to document owner and admin."
+    },
+    "/electronic_requests/{requestId}": {
+      "schema": { "$ref": "#/entities/ElectronicRequest" },
+      "description": "Persisted self-service electronic requests."
+    },
+    "/enrollments/{enrollmentId}": {
+      "schema": { "$ref": "#/entities/EnrollmentRecord" },
+      "description": "Persisted semester registration and enrollment renewal state."
+    },
+    "/invoices/{invoiceId}": {
+      "schema": { "$ref": "#/entities/InvoiceRecord" },
+      "description": "Persisted tuition and renewal invoices."
+    },
+    "/thesis_records/{thesisId}": {
+      "schema": { "$ref": "#/entities/ThesisRecord" },
+      "description": "Persisted student thesis title, progress, and library deposit state."
+    },
+    "/faculty_records/{facultyId}": {
+      "schema": { "$ref": "#/entities/FacultyRecord" },
+      "description": "Persisted faculty directory and assignment workload records."
+    },
+    "/alumni_certificates/{certId}": {
+      "schema": { "$ref": "#/entities/AlumniCertificate" },
+      "description": "Issued graduation certificates indexed by verification code."
+    },
+    "/support_tickets/{ticketId}": {
+      "schema": { "$ref": "#/entities/SupportTicket" },
+      "description": "Technical support tickets."
+    },
+    "/academic_actions/{actionId}": {
+      "schema": { "$ref": "#/entities/AcademicAction" },
+      "description": "Regulation 501 academic actions (withdrawals, freezes, IC exams, assignments)."
+    },
+    "/audit_logs/{logId}": {
+      "schema": { "$ref": "#/entities/AuditLog" },
+      "description": "Immutable security and operational audit trail."
+    },
+    "/student_grades/{gradeId}": {
+      "schema": { "$ref": "#/entities/StudentGrade" },
+      "description": "Persisted student grades and department submission flags."
+    },
+    "/academic_decisions/{decisionId}": {
+      "schema": { "$ref": "#/entities/AcademicDecision" },
+      "description": "Persisted approvals, committees, grade sheet endorsements, admissions, and calendar phase states."
+    },
+    "/curriculum_courses/{courseId}": {
+      "schema": { "$ref": "#/entities/CurriculumCourse" },
+      "description": "Persisted curriculum courses added to MSc, PhD, and Diploma tracks."
+    },
+    "/supervision_reports/{reportId}": {
+      "schema": { "$ref": "#/entities/SupervisionReportRecord" },
+      "description": "Persisted thesis supervision periodic progress reports."
+    },
+    "/academic_terms/{termId}": {
+      "schema": { "$ref": "#/entities/AcademicTermRecord" },
+      "description": "Persisted academic terms created by the registrar office."
+    },
+    "/rbac_config/{configId}": {
+      "schema": { "$ref": "#/entities/RbacConfig" },
+      "description": "Persisted RBAC governance permission matrix."
+    },
+    "/system_users/{sysUserId}": {
+      "schema": { "$ref": "#/entities/SystemUserRecord" },
+      "description": "Managed portal accounts and role assignments."
+    },
+    "/smart_cards/{cardId}": {
+      "schema": { "$ref": "#/entities/SmartCardRecord" },
+      "description": "Issued Smart ID cards bound to academic, financial, and faculty records."
+    },
+    "/academic_engine_policies/{policyId}": {
+      "schema": { "$ref": "#/entities/AcademicEnginePolicy" },
+      "description": "Persisted academic engine thresholds and warning limits managed by System Admin or Leadership."
+    },
+    "/academic_custom_rules/{ruleId}": {
+      "schema": { "$ref": "#/entities/AcademicCustomRuleRecord" },
+      "description": "Persisted custom academic lifecycle trigger conditions created by System Admin or Leadership."
+    },
+    "/academic_activity_logs/{logId}": {
+      "schema": { "$ref": "#/entities/AcademicActivityLog" },
+      "description": "Immutable detailed activity log for administrators tracking changes to academic engine settings, warning thresholds, custom rules, grades, and RBAC."
+    },
+    "/attendance_sessions/{sessionId}": {
+      "schema": { "$ref": "#/entities/AttendanceSession" },
+      "description": "Persisted student attendance checklist sessions recorded per course group."
+    }
+  }
+}
